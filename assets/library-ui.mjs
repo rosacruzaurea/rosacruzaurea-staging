@@ -5,7 +5,7 @@ if(form){
  const status=document.querySelector('#library-status'),grid=document.querySelector('#library-results'),more=document.querySelector('#library-more'),empty=document.querySelector('#library-empty');
  const cards=new Map([...grid.children].map(el=>[el.dataset.libraryRecord,el]));
  const keys=['q','scope','format','category','tag','speaker','dateType','from','to','sort','coverage'];
- let records=[],limit=12,current=[],timer;
+ let records=[],limit=12,current=[],timer,lastFilterKey=null;
  function readURL(){const p=new URLSearchParams(location.search);for(const k of keys){const el=form.elements[k];el.value=(k==='tag'&&p.has(k)?canonicalTag(p.get(k)):p.get(k))||el.querySelector?.('option')?.value||'';if(el.tagName==='SELECT'&&el.selectedIndex<0)el.selectedIndex=0;}}
  function filters(){return Object.fromEntries(keys.map(k=>[k,form.elements[k].value]));}
  function saveURL(f){const p=new URLSearchParams();for(const k of keys)if(f[k]&&f[k]!==form.elements[k].querySelector?.('option')?.value)p.set(k,f[k]);history.replaceState(null,'',location.pathname+(p.size?'?'+p:'')+location.hash);}
@@ -23,15 +23,15 @@ if(form){
   }
   more.hidden=current.length<=limit;empty.hidden=!!current.length;
  }
- function run(update=true){const f=filters(),r=search(records,f);current=r.results;limit=12;show();status.textContent=r.error||`${current.length} conteúdo${current.length===1?'':'s'} encontrado${current.length===1?'':'s'}. ${Math.min(limit,current.length)} exibido${Math.min(limit,current.length)===1?'':'s'}.`;if(update)saveURL(f);}
+ function run(update=true,force=false){const f=filters(),key=JSON.stringify(f);if(!force&&key===lastFilterKey){if(update)saveURL(f);return;}const r=search(records,f);lastFilterKey=key;current=r.results;limit=12;show();status.textContent=r.error||`${current.length} conteúdo${current.length===1?'':'s'} encontrado${current.length===1?'':'s'}. ${Math.min(limit,current.length)} exibido${Math.min(limit,current.length)===1?'':'s'}.`;if(update)saveURL(f);}
  try{
   const res=await fetch(new URL('./library-index.json',import.meta.url),{credentials:'omit',referrerPolicy:'no-referrer'});if(!res.ok)throw Error('Index unavailable');
   const data=await res.json();if(data.schemaVersion!==1)throw Error('Incompatible index');records=prepare(data.records);form.hidden=false;readURL();run(false);
-  form.addEventListener('submit',e=>{e.preventDefault();clearTimeout(timer);run();});
+  form.addEventListener('submit',e=>{e.preventDefault();clearTimeout(timer);run(true,true);});
   form.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>run(),180);});
   form.addEventListener('change',()=>{clearTimeout(timer);run();});
-  form.addEventListener('reset',()=>{clearTimeout(timer);setTimeout(()=>run(),0);});
+  form.addEventListener('reset',()=>{clearTimeout(timer);setTimeout(()=>run(true,true),0);});
   more.addEventListener('click',()=>{limit+=12;show();status.textContent=`${current.length} conteúdos encontrados. ${Math.min(limit,current.length)} exibidos.`;});
-  window.addEventListener('popstate',()=>{readURL();run(false);});
+  window.addEventListener('popstate',()=>{readURL();run(false,true);});
  }catch{status.textContent='A busca não pôde ser carregada. Todos os conteúdos continuam disponíveis abaixo.';form.hidden=true;for(const c of cards.values())c.hidden=false;more.hidden=true;empty.hidden=true;}
 }
