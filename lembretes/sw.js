@@ -1,13 +1,13 @@
 /* Offline is public-only. Never cache API, HTML navigation responses or account data. */
 const ROOT = new URL(self.registration.scope).pathname;
 const local = path => ROOT + path;
-const CACHE = 'rosacruz-public-v2-' + ROOT;
-const PUBLIC_FILES = ['offline.html', 'offline.css', 'icon.svg'].map(local);
+const CACHE = 'rosacruz-public-v3-' + ROOT;
+const PUBLIC_FILES = ['offline.html', 'offline.css', 'icons/rc-logo-192.png'].map(local);
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PUBLIC_FILES)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key === 'rosacruz-public-v1' && ROOT === '/').map((key) => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => (key === 'rosacruz-public-v1' && ROOT === '/') || key === 'rosacruz-public-v2-' + ROOT).map((key) => caches.delete(key)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
@@ -24,7 +24,7 @@ self.addEventListener('push', event => {
   const id = typeof payload?.eventId === 'string' && /^[a-f0-9-]{36}$/.test(payload.eventId) ? payload.eventId : 'reminder';
   event.waitUntil(self.registration.showNotification('Lembrete', {
     body: 'Abra o aplicativo para conferir um evento.',
-    icon: local('icons/icon-192.png'), badge: local('icon.svg'), tag: `reminder-${id}`,
+    icon: local('icons/rc-logo-192.png'), badge: local('icons/rc-logo-192.png'), tag: `reminder-${id}`,
     data: { url: ROOT, eventId: id === 'reminder' ? null : id },
   }));
 });

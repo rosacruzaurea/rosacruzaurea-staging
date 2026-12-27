@@ -121,3 +121,9 @@ html:has(#rc-unit-list){scroll-behavior:auto}
 @media(min-width:1025px) and (max-width:1200px){
  #site-header .elementor-element-7a2640c8{--e-nav-menu-horizontal-menu-item-margin:5px}
 }
+
+/* Footer without the former developer-credit column. */
+.elementor-location-footer .elementor-element-12ccbc00 .elementor-element-5ca38bc5,
+.elementor-location-footer .elementor-element-12ccbc00 .elementor-element-33928aa9{width:50%}
+@media(max-width:767px){.elementor-location-footer .elementor-element-12ccbc00 .elementor-element-5ca38bc5,
+.elementor-location-footer .elementor-element-12ccbc00 .elementor-element-33928aa9{width:100%}}
